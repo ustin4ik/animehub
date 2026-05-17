@@ -5,6 +5,7 @@ const { Op } = require('sequelize')
 const { User, Profile } = require('../database')
 const { getAcceptedFriends } = require('./friendController')
 const { getUserProfileStats } = require('../utils/userProfileStats')
+const { promoteUserToAdminIfBootstrapMatch } = require('../utils/bootstrapAdmin')
 
 const SALT_ROUNDS = 10
 const TOKEN_EXPIRES_IN = '7d'
@@ -59,7 +60,12 @@ async function register(req, res) {
       role: 'user',
     })
 
+    console.log(`[auth] Новый пользователь: ${user.login} (${user.email})`)
+
     await Profile.create({ userId: user.id })
+
+    await promoteUserToAdminIfBootstrapMatch(user)
+    await user.reload()
 
     const userWithProfile = await User.findByPk(user.id, {
       include: [{ model: Profile }],
@@ -107,6 +113,9 @@ async function login(req, res) {
       return res.status(401).json({ message: 'Неверный логин или пароль' })
     }
 
+    await promoteUserToAdminIfBootstrapMatch(user)
+    await user.reload()
+
     const token = createToken(user)
 
     return res.json({
@@ -128,6 +137,9 @@ async function getMe(req, res) {
     if (!user) {
       return res.status(404).json({ message: 'Пользователь не найден' })
     }
+
+    await promoteUserToAdminIfBootstrapMatch(user)
+    await user.reload()
 
     const friends = await getAcceptedFriends(req.user.id)
     const stats = await getUserProfileStats(req.user.id, { friendsCount: friends.length })
