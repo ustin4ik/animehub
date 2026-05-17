@@ -1,0 +1,64 @@
+.top-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4vw;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.5));
+  border-bottom: 1px solid rgba(212, 167, 79, 0.16);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 1px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.brand img {
+  width: 28px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.top-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 14px;
+  color: #a8a8a8;
+}
+
+.top-nav a:hover {
+  color: var(--gold-soft);
+}
+
+.top-nav-logout {
+  border: none;
+  background: none;
+  color: #a8a8a8;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.top-nav-logout:hover {
+  color: var(--gold-soft);
+}
+
+.top-mark {
+  color: var(--gold);
+  font-size: 28px;
+  line-height: 1;
+}
+
+@media (max-width: 980px) {
+  .top-nav {
+    display: none;
+  }
+}

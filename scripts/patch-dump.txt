@@ -1,0 +1,408 @@
+
+
+===== LINE 963 =====
+  const isLoggedIn = Boolean(getToken())
+  const isAdminUser = isAdmin(currentUser)
+  const canRate = isLoggedIn && !isAdminUser
+
+
+===== LINE 963 =====
+  const myReview = useMemo(() => {
+    if (!anime?.reviews?.length || !currentUserId) {
+      return null
+    }
+    return anime.reviews.find((item) => item.userId === currentUserId) || null
+  }, [anime, currentUserId])
+
+  const titleUserRating = myReview?.rating || 0
+  const selectedEpisodeAverage = Number(selectedEpisode?.averageRating) || 0
+  const selectedEpisodeLabel = selectedEpisode
+    ? selectedEpisode.title?.trim() || `Серия ${selectedEpisode.number ?? selectedEpisode.id}`
+    : ''
+
+
+===== LINE 963 =====
+  async function reloadAnimeData() {
+    if (!anime?.id) {
+      return
+    }
+    const data = await getAnimeById(anime.id)
+    setAnime(mapAnimeDetails(data))
+  }
+
+  async function handleEpisodeRate(nextRating) {
+    if (!selectedEpisodeId) {
+      return
+    }
+    if (!canRate) {
+      if (!isLoggedIn) {
+        window.location.href = '/login'
+      }
+      return
+    }
+
+    const shouldClear = !nextRating || nextRating === episodeUserRating
+
+    setEpisodeRatingSaving(true)
+    setRatingNotice('')
+    try {
+      if (shouldClear) {
+        const result = await clearEpisodeRating(selectedEpisodeId)
+        setEpisodeUserRating(0)
+        updateEpisodeAverageInList(selectedEpisodeId, result.averageRating)
+        setRatingNotice('Оценка серии снята')
+      } else {
+        const result = await rateEpisode(selectedEpisodeId, nextRating)
+        setEpisodeUserRating(result.userRating)
+        updateEpisodeAverageInList(selectedEpisodeId, result.averageRating)
+        setRatingNotice('Ваша оценка серии сохранена')
+      }
+    } catch (rateError) {
+      setRatingNotice(rateError.message || 'Не удалось сохранить оценку')
+    } finally {
+      setEpisodeRatingSaving(false)
+    }
+  }
+
+  async function handleTitleRate(nextRating) {
+    if (!anime?.id) {
+      return
+    }
+    if (!canRate) {
+      if (!isLoggedIn) {
+        window.location.href = '/login'
+      }
+      return
+    }
+
+    const shouldClear = !nextRating || nextRating === titleUserRating
+
+    setEpisodeRatingSaving(true)
+    setRatingNotice('')
+    try {
+      if (shouldClear) {
+        if (myReview) {
+          await deleteReview(myReview.id)
+        }
+        await reloadAnimeData()
+        setRatingNotice('Ваша оценка тайтла снята')
+      } else if (myReview) {
+        await updateReview(myReview.id, { rating: nextRating })
+        await reloadAnimeData()
+        setRatingNotice('Оценка тайтла сохранена')
+      } else {
+        await createReview({
+          animeId: anime.id,
+          rating: nextRating,
+          text: null,
+        })
+        await reloadAnimeData()
+        setRatingNotice('Оценка тайтла сохранена')
+      }
+    } catch (rateError) {
+      setRatingNotice(rateError.message || 'Не удалось сохранить оценку тайтла')
+    } finally {
+      setEpisodeRatingSaving(false)
+    }
+  }
+
+  function openReviewForm() {
+    if (!canRate && !isLoggedIn) {
+      window.location.href = '/login'
+      return
+    }
+    if (isAdminUser) {
+      return
+    }
+
+
+===== LINE 963 =====
+  async function handleReviewSubmit(event) {
+    event.preventDefault()
+    if (!anime?.id || !canRate) {
+      if (!isLoggedIn) {
+        window.location.href = '/login'
+      }
+      return
+    }
+
+
+===== LINE 963 =====
+      await reloadAnimeData()
+      setShowReviewForm(false)
+
+
+===== LINE 964 =====
+          <div className="anime-info-meta">
+            <span>Год: {anime.year}</span>
+            <span>
+              Рейтинг тайтла: {formatDisplayRating(anime.rating)}
+              {anime.reviewsCount > 0 ? ` · ${anime.reviewsCount} отз.` : ''}
+            </span>
+            <span>{anime.episodes}</span>
+          </div>
+          <p className="anime-synopsis">{anime.synopsis}</p>
+
+          <section className={`anime-ratings-panel${ratingsPanelOpen ? ' is-open' : ''}`}>
+            <button
+              type="button"
+              className="anime-ratings-panel-trigger"
+              onClick={() => setRatingsPanelOpen((prev) => !prev)}
+              aria-expanded={ratingsPanelOpen}
+            >
+              <span>Оценки</span>
+              <span aria-hidden="true">{ratingsPanelOpen ? '▾' : '▸'}</span>
+            </button>
+            <motion.div className="anime-ratings-panel-body" hidden={!ratingsPanelOpen}>
+              <motion.div className="anime-rating-stat-block">
+                <p className="anime-rating-stat-title">Рейтинг тайтла</p>
+                <p className="anime-rating-stat-value">{formatDisplayRating(anime.rating)}</p>
+                <p className="anime-rating-stat-meta">
+                  {anime.reviewsCount > 0
+                    ? `На основе ${anime.reviewsCount} отзывов`
+                    : 'Пока нет отзывов с оценкой'}
+                </p>
+              </div>
+
+              {selectedEpisode ? (
+                <div className="anime-rating-stat-block">
+                  <p className="anime-rating-stat-title">Серия: {selectedEpisodeLabel}</p>
+                  <p className="anime-rating-stat-value">{formatDisplayRating(selectedEpisodeAverage)}</p>
+                  <p className="anime-rating-stat-meta">
+                    {selectedEpisodeAverage > 0
+                      ? 'Средняя оценка выбранной серии'
+                      : 'Серия ещё не оценена'}
+                  </p>
+                </div>
+              ) : null}
+
+              {isAdminUser ? (
+                <p className="anime-rating-hint">
+                  Администратор видит только статистику и не может ставить оценки.
+                </p>
+              ) : null}
+
+              {!isAdminUser ? (
+                <>
+                  <div className="anime-episode-rate-block">
+                    <RatingStars
+                      value={titleUserRating}
+                      onChange={handleTitleRate}
+                      disabled={episodeRatingSaving || !canRate}
+                      allowToggle={canRate}
+                      label="Ваша оценка тайтла"
+                    />
+                    {!isLoggedIn ? (
+                      <p className="anime-rating-hint">
+                        <a href="/login">Войдите</a>, чтобы оценить тайтл
+                      </p>
+                    ) : null}
+                  </div>
+
+                  {selectedEpisode ? (
+                    <div className="anime-episode-rate-block">
+                      <RatingStars
+                        value={episodeUserRating}
+                        onChange={handleEpisodeRate}
+                        disabled={episodeRatingSaving || !canRate}
+                        allowToggle={canRate}
+                        label={`Ваша оценка: ${selectedEpisodeLabel}`}
+                      />
+                      {!isLoggedIn ? (
+                        <p className="anime-rating-hint">
+                          <a href="/login">Войдите</a>, чтобы оценить серию
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+
+              {ratingNotice ? <p className="anime-rating-notice">{ratingNotice}</p> : null}
+            </div>
+          </section>
+        </article>
+
+
+===== LINE 965 =====
+            <span>
+              Рейтинг тайтла: {formatDisplayRating(anime.rating)}
+              {anime.reviewsCount > 0 ? ` · ${anime.reviewsCount} отз.` : ''}
+            </span>
+            <span>{anime.episodes}</span>
+          </div>
+          <p className="anime-synopsis">{anime.synopsis}</p>
+
+          <section className={`anime-ratings-panel${ratingsPanelOpen ? ' is-open' : ''}`}>
+            <button
+              type="button"
+              className="anime-ratings-panel-trigger"
+              onClick={() => setRatingsPanelOpen((prev) => !prev)}
+              aria-expanded={ratingsPanelOpen}
+            >
+              <span>Оценки</span>
+              <span aria-hidden="true">{ratingsPanelOpen ? '▾' : '▸'}</span>
+            </button>
+            <div className="anime-ratings-panel-body" hidden={!ratingsPanelOpen}>
+              <motion.div className="anime-rating-stat-block">
+                <p className="anime-rating-stat-title">Рейтинг тайтла</p>
+                <p className="anime-rating-stat-value">{formatDisplayRating(anime.rating)}</p>
+                <p className="anime-rating-stat-meta">
+                  {anime.reviewsCount > 0
+                    ? `На основе ${anime.reviewsCount} отзывов`
+                    : 'Пока нет отзывов с оценкой'}
+                </p>
+              </div>
+
+              {selectedEpisode ? (
+                <div className="anime-rating-stat-block">
+                  <p className="anime-rating-stat-title">Серия: {selectedEpisodeLabel}</p>
+                  <p className="anime-rating-stat-value">{formatDisplayRating(selectedEpisodeAverage)}</p>
+                  <p className="anime-rating-stat-meta">
+                    {selectedEpisodeAverage > 0
+                      ? 'Средняя оценка выбранной серии'
+                      : 'Серия ещё не оценена'}
+                  </p>
+                </div>
+              ) : null}
+
+              {isAdminUser ? (
+                <p className="anime-rating-hint">
+                  Администратор видит только статистику и не может ставить оценки.
+                </p>
+              ) : null}
+
+              {!isAdminUser ? (
+                <>
+                  <div className="anime-episode-rate-block">
+                    <RatingStars
+                      value={titleUserRating}
+                      onChange={handleTitleRate}
+                      disabled={episodeRatingSaving || !canRate}
+                      allowToggle={canRate}
+                      label="Ваша оценка тайтла"
+                    />
+                    {!isLoggedIn ? (
+                      <p className="anime-rating-hint">
+                        <a href="/login">Войдите</a>, чтобы оценить тайтл
+                      </p>
+                    ) : null}
+                  </div>
+
+                  {selectedEpisode ? (
+                    <div className="anime-episode-rate-block">
+                      <RatingStars
+                        value={episodeUserRating}
+                        onChange={handleEpisodeRate}
+                        disabled={episodeRatingSaving || !canRate}
+                        allowToggle={canRate}
+                        label={`Ваша оценка: ${selectedEpisodeLabel}`}
+                      />
+                      {!isLoggedIn ? (
+                        <p className="anime-rating-hint">
+                          <a href="/login">Войдите</a>, чтобы оценить серию
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+
+              {ratingNotice ? <p className="anime-rating-notice">{ratingNotice}</p> : null}
+            </div>
+          </section>
+        </article>
+
+        <article className="anime-watch-card">
+
+
+===== LINE 967 =====
+            <span>
+              Рейтинг тайтла: {formatDisplayRating(anime.rating)}
+              {anime.reviewsCount > 0 ? ` · ${anime.reviewsCount} отз.` : ''}
+            </span>
+            <span>{anime.episodes}</span>
+          </motion.div>
+          <p className="anime-synopsis">{anime.synopsis}</p>
+
+          <section className={`anime-ratings-panel${ratingsPanelOpen ? ' is-open' : ''}`}>
+            <button
+              type="button"
+              className="anime-ratings-panel-trigger"
+              onClick={() => setRatingsPanelOpen((prev) => !prev)}
+              aria-expanded={ratingsPanelOpen}
+            >
+              <span>Оценки</span>
+              <span aria-hidden="true">{ratingsPanelOpen ? '▾' : '▸'}</span>
+            </button>
+            <div className="anime-ratings-panel-body" hidden={!ratingsPanelOpen}>
+              <div className="anime-rating-stat-block">
+                <p className="anime-rating-stat-title">Рейтинг тайтла</p>
+                <p className="anime-rating-stat-value">{formatDisplayRating(anime.rating)}</p>
+                <p className="anime-rating-stat-meta">
+                  {anime.reviewsCount > 0
+                    ? `На основе ${anime.reviewsCount} отзывов`
+                    : 'Пока нет отзывов с оценкой'}
+                </p>
+              </div>
+
+              {selectedEpisode ? (
+                <div className="anime-rating-stat-block">
+                  <p className="anime-rating-stat-title">Серия: {selectedEpisodeLabel}</p>
+                  <p className="anime-rating-stat-value">{formatDisplayRating(selectedEpisodeAverage)}</p>
+                  <p className="anime-rating-stat-meta">
+                    {selectedEpisodeAverage > 0
+                      ? 'Средняя оценка выбранной серии'
+                      : 'Серия ещё не оценена'}
+                  </p>
+                </div>
+              ) : null}
+
+              {isAdminUser ? (
+                <p className="anime-rating-hint">
+                  Администратор видит только статистику и не может ставить оценки.
+                </p>
+              ) : null}
+
+              {!isAdminUser ? (
+                <>
+                  <div className="anime-episode-rate-block">
+                    <RatingStars
+                      value={titleUserRating}
+                      onChange={handleTitleRate}
+                      disabled={episodeRatingSaving || !canRate}
+                      allowToggle={canRate}
+                      label="Ваша оценка тайтла"
+                    />
+                    {!isLoggedIn ? (
+                      <p className="anime-rating-hint">
+                        <a href="/login">Войдите</a>, чтобы оценить тайтл
+                      </p>
+                    ) : null}
+                  </div>
+
+                  {selectedEpisode ? (
+                    <div className="anime-episode-rate-block">
+                      <RatingStars
+                        value={episodeUserRating}
+                        onChange={handleEpisodeRate}
+                        disabled={episodeRatingSaving || !canRate}
+                        allowToggle={canRate}
+                        label={`Ваша оценка: ${selectedEpisodeLabel}`}
+                      />
+                      {!isLoggedIn ? (
+                        <p className="anime-rating-hint">
+                          <a href="/login">Войдите</a>, чтобы оценить серию
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+
+              {ratingNotice ? <p className="anime-rating-notice">{ratingNotice}</p> : null}
+            </div>
+          </section>
+        </article>
+
+        <article className="anime-watch-card">

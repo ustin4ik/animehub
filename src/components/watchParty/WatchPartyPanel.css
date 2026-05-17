@@ -1,0 +1,93 @@
+.anime-watch-party-hint {
+  color: #b0b0b0;
+  font-size: 0.9rem;
+  margin: 8px 0;
+}
+
+.anime-watch-party-hint a {
+  color: var(--gold);
+}
+
+.anime-watch-party-error {
+  color: #e88a8a;
+  font-size: 0.9rem;
+  margin: 6px 0;
+}
+
+.anime-watch-party-info {
+  color: #9fd49f;
+  font-size: 0.9rem;
+  margin: 6px 0;
+}
+
+.anime-watch-party-voice {
+  margin: 14px 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(212, 167, 79, 0.15);
+}
+
+.anime-watch-party-create-btn {
+  display: inline-block;
+  margin: 8px 0 12px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 167, 79, 0.5);
+  background: rgba(212, 167, 79, 0.88);
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.anime-watch-party-create-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.anime-watch-party-leave-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 138, 138, 0.5);
+  background: rgba(80, 24, 24, 0.6);
+  color: #f0b0b0;
+  font-weight: 600;
+}
+
+.anime-watch-party-leave-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.anime-watch-party-voice-btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 167, 79, 0.4);
+  background: rgba(212, 167, 79, 0.15);
+  color: #f1dfb5;
+  font-weight: 600;
+}
+
+.anime-watch-party-voice-btn.is-active {
+  background: rgba(212, 167, 79, 0.88);
+  color: #1d1d1d;
+}
+
+.anime-watch-party-voice-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.anime-watch-party-remote-audio {
+  display: none;
+}
+
+.anime-watch-party-link-btn {
+  margin-top: 10px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 167, 79, 0.35);
+  color: #e8d4a8;
+  background: transparent;
+}

@@ -1,0 +1,78 @@
+:root {
+  --bg: #040404;
+  --gold: #d4a74f;
+  --gold-soft: #e4c984;
+  --text: #f0f0f0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  background: #000;
+  color: var(--text);
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+.page {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 4% 28%, rgba(212, 167, 79, 0.38), transparent 16%),
+    radial-gradient(circle at 94% 56%, rgba(212, 167, 79, 0.2), transparent 22%),
+    radial-gradient(circle at 55% 80%, rgba(212, 167, 79, 0.2), transparent 18%),
+    var(--bg);
+}
+
+.content-wrap {
+  width: min(1200px, 92vw);
+  margin-inline: auto;
+}
+
+.catalog-toolbar,
+.catalog-mood-card,
+.catalog-psycho-feed,
+.catalog-card,
+.profile-card,
+.friends-panel,
+.chat-panel,
+.support-hero-card,
+.support-panel,
+.support-form-panel,
+.anime-info-card,
+.anime-watch-card,
+.anime-reviews-card {
+  background: rgba(16, 17, 20, 0.92);
+  border: 1px solid rgba(212, 167, 79, 0.16);
+  border-radius: 12px;
+  backdrop-filter: blur(2px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+}
+
+.catalog-filters button,
+.profile-card-actions button,
+.anime-panel-tabs button,
+.anime-watch-party-toggle {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.catalog-filters button:hover,
+.profile-card-actions button:hover,
+.anime-panel-tabs button:hover,
+.anime-watch-party-toggle:hover {
+  background: rgba(212, 167, 79, 0.2);
+  border-color: rgba(212, 167, 79, 0.65);
+}

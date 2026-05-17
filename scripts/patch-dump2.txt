@@ -1,0 +1,383 @@
+
+
+===== watchPanelTitle =====
+  const selectedEpisode = anime?.episodeList?.find((item) => item.id === selectedEpisodeId) || null
+  const watchPanelTitle = getEpisodeDisplayTitle(selectedEpisode)
+  const rawVideoUrl = selectedEpisode?.videoUrl || ''
+
+
+===== watchPanelTitle =====
+              <h2>{watchPanelTitle}</h2>
+
+
+===== formatEpisodeButtonLabel =====
+  const videoLinkHelp = getVideoLinkHelp(rawVideoUrl)
+  const myReview = useMemo(() => {
+    if (!anime?.reviews?.length || !currentUserId) {
+      return null
+    }
+    return anime.reviews.find((item) => item.userId === currentUserId) || null
+  }, [anime, currentUserId])
+
+  const selectedEpisodeAverage = Number(selectedEpisode?.averageRating) || 0
+
+  function formatEpisodeButtonLabel(episode) {
+    const title = episode.title?.trim() || `Серия ${episode.number ?? episode.id}`
+    const avg = Number(episode.averageRating)
+    if (avg > 0) {
+      return `${title} · ★ ${avg}`
+    }
+    return title
+  }
+
+  function updateEpisodeAverageInList(episodeId, averageRating) {
+    setAnime((prev) => {
+      if (!prev) {
+        return prev
+      }
+      return {
+        ...prev,
+        episodeList: prev.episodeList.map((item) =>
+          item.id === episodeId ? { ...item, averageRating } : item,
+        ),
+      }
+    })
+  }
+
+  async function handleEpisodeRate(nextRating) {
+    if (!selectedEpisodeId) {
+      return
+    }
+    if (!isLoggedIn) {
+      window.location.href = '/login'
+      return
+    }
+
+    setEpisodeRatingSaving(true)
+    setRatingNotice('')
+    try {
+      const result = await rateEpisode(selectedEpisodeId, nextRating)
+      setEpisodeUserRating(result.userRating)
+      updateEpisodeAverageInList(selectedEpisodeId, result.averageRating)
+      setRatingNotice('Ваша оценка серии сохранена')
+    } catch (rateError) {
+      setRatingNotice(rateError.message || 'Не удалось сохранить оценку')
+    } finally {
+      setEpisodeRatingSaving(false)
+    }
+  }
+
+  function openReviewForm() {
+    if (!isLoggedIn) {
+      window.location.href = '/login'
+      return
+    }
+    if (myReview) {
+      setReviewRating(myReview.rating)
+      setReviewText(myReview.text || '')
+    } else {
+      setReviewRating(5)
+      setReviewText('')
+    }
+    setShowReviewForm(true)
+    setReviewNotice('')
+  }
+
+  async function handleReviewSubmit(event) {
+    event.preventDefault()
+    if (!anime?.id || !isLoggedIn) {
+      window.location.href = '/login'
+      return
+    }
+
+    setReviewSubmitting(true)
+    setReviewNotice('')
+    try {
+      const payload = {
+        rating: reviewRating,
+        text: reviewText.trim() || null,
+      }
+
+      let response
+      if (myReview) {
+        response = await updateReview(myReview.id, payload)
+      } else {
+        response = await createReview({
+          animeId: anime.id,
+          ...payload,
+        })
+      }
+
+      const data = await getAnimeById(anime.id)
+      setAnime(mapAnimeDetails(data))
+      setShowReviewForm(false)
+      setReviewNotice(myReview ? 'Отзыв обновлён' : 'Отзыв добавлен')
+    } catch (submitError) {
+      setReviewNotice(submitError.message || 'Не удалось сохранить отзыв')
+    } finally {
+      setReviewSubmitting(false)
+    }
+  }
+
+  const filteredFriends = useMemo(() => {
+
+
+===== watchPanelTitle =====
+              <h2>{watchPanelTitle}</h2>
+              {selectedEpisode && selectedEpisodeAverage > 0 ? (
+                <p className="anime-episode-rating-summary">
+                  Средняя оценка серии: ★ {selectedEpisodeAverage}
+                </p>
+              ) : null}
+              <motion.div className="anime-watch-window">
+
+
+===== formatEpisodeButtonLabel =====
+                      onClick={() => setSelectedEpisodeId(episode.id)}
+                    >
+                      {formatEpisodeButtonLabel(episode)}
+                    </button>
+
+
+===== anime-reviews-card =====
+      <article className="anime-reviews-card">
+        <div className="anime-reviews-header">
+          <h2>Отзывы</h2>
+          <button type="button" className="anime-review-add-button" onClick={openReviewForm}>
+            {myReview ? 'Изменить отзыв' : 'Оставить отзыв'}
+          </button>
+        </div>
+        {reviewNotice ? <p className="anime-rating-notice">{reviewNotice}</p> : null}
+        {showReviewForm ? (
+          <form className="anime-review-form" onSubmit={handleReviewSubmit}>
+            <RatingStars
+              value={reviewRating}
+              onChange={setReviewRating}
+              disabled={reviewSubmitting}
+              label="Оценка аниме"
+            />
+            <label className="anime-review-form-label">
+              Текст отзыва
+              <textarea
+                className="anime-review-textarea"
+                rows={4}
+                placeholder="Поделитесь впечатлениями (необязательно)"
+                value={reviewText}
+                onChange={(event) => setReviewText(event.target.value)}
+                disabled={reviewSubmitting}
+              />
+            </label>
+            <div className="anime-review-form-actions">
+              <button type="submit" className="anime-review-submit" disabled={reviewSubmitting}>
+                {reviewSubmitting ? 'Сохранение...' : myReview ? 'Сохранить изменения' : 'Отправить отзыв'}
+              </button>
+              <button
+                type="button"
+                className="anime-review-cancel"
+                onClick={() => setShowReviewForm(false)}
+                disabled={reviewSubmitting}
+              >
+                Отмена
+              </button>
+            </div>
+          </form>
+        ) : null}
+        {anime.reviews.length === 0 ? (
+          <p className="anime-details-status">Отзывов пока нет. Будьте первым!</p>
+        ) : (
+          anime.reviews.map((review) => (
+            <div key={review.id} className="anime-review-item">
+              <div className="anime-review-item-head">
+                <strong>{review.author}</strong>
+                <span className="anime-review-stars">★ {review.rating}</span>
+              </div>
+              {review.text ? <p>{review.text}</p> : <p className="anime-review-empty-text">Без текста</p>}
+            </div>
+          ))
+        )}
+      </article>
+
+
+===== anime-reviews-card =====
+      <article className="anime-reviews-card">
+        <div className="anime-reviews-header">
+          <h2>Отзывы</h2>
+          <button type="button" className="anime-review-add-button" onClick={openReviewForm}>
+            {myReview ? 'Изменить отзыв' : 'Оставить отзыв'}
+          </button>
+        </div>
+        {reviewNotice ? <p className="anime-rating-notice">{reviewNotice}</p> : null}
+        {showReviewForm ? (
+          <form className="anime-review-form" onSubmit={handleReviewSubmit}>
+            <RatingStars
+              value={reviewRating}
+              onChange={setReviewRating}
+              disabled={reviewSubmitting}
+              label="Оценка аниме"
+            />
+            <label className="anime-review-form-label">
+              Текст отзыва
+              <textarea
+                className="anime-review-textarea"
+                rows={4}
+                placeholder="Поделитесь впечатлениями (необязательно)"
+                value={reviewText}
+                onChange={(event) => setReviewText(event.target.value)}
+                disabled={reviewSubmitting}
+              />
+            </label>
+            <div className="anime-review-form-actions">
+              <button type="submit" className="anime-review-submit" disabled={reviewSubmitting}>
+                {reviewSubmitting ? 'Сохранение...' : myReview ? 'Сохранить изменения' : 'Отправить отзыв'}
+              </button>
+              <button
+                type="button"
+                className="anime-review-cancel"
+                onClick={() => setShowReviewForm(false)}
+                disabled={reviewSubmitting}
+              >
+                Отмена
+              </button>
+            </div>
+          </form>
+        ) : null}
+        {anime.reviews.length === 0 ? (
+          <p className="anime-details-status">Отзывов пока нет. Будьте первым!</p>
+        ) : (
+          anime.reviews.map((review) => (
+            <div key={review.id} className="anime-review-item">
+              <div className="anime-review-item-head">
+                <strong>{review.author}</strong>
+                <span className="anime-review-stars">★ {review.rating}</span>
+              </div>
+              {review.text ? <p>{review.text}</p> : <p className="anime-review-empty-text">Без текста</p>}
+            </div>
+          ))
+        )}
+      </article>
+
+
+===== function formatDisplayRating =====
+function formatDisplayRating(value) {
+  const rating = Number(value)
+  if (!Number.isFinite(rating) || rating <= 0) {
+    return '—'
+  }
+  return `★ ${rating}`
+}
+
+const WATCH_PARTY_FRIENDS = [
+
+
+===== openReviewForm =====
+  async function reloadAnimeData() {
+    if (!anime?.id) {
+      return
+    }
+    const data = await getAnimeById(anime.id)
+    setAnime(mapAnimeDetails(data))
+  }
+
+  async function handleEpisodeRate(nextRating) {
+    if (!selectedEpisodeId) {
+      return
+    }
+    if (!canRate) {
+      if (!isLoggedIn) {
+        window.location.href = '/login'
+      }
+      return
+    }
+
+    const shouldClear = !nextRating || nextRating === episodeUserRating
+
+    setEpisodeRatingSaving(true)
+    setRatingNotice('')
+    try {
+      if (shouldClear) {
+        const result = await clearEpisodeRating(selectedEpisodeId)
+        setEpisodeUserRating(0)
+        updateEpisodeAverageInList(selectedEpisodeId, result.averageRating)
+        setRatingNotice('Оценка серии снята')
+      } else {
+        const result = await rateEpisode(selectedEpisodeId, nextRating)
+        setEpisodeUserRating(result.userRating)
+        updateEpisodeAverageInList(selectedEpisodeId, result.averageRating)
+        setRatingNotice('Ваша оценка серии сохранена')
+      }
+    } catch (rateError) {
+      setRatingNotice(rateError.message || 'Не удалось сохранить оценку')
+    } finally {
+      setEpisodeRatingSaving(false)
+    }
+  }
+
+  async function handleTitleRate(nextRating) {
+    if (!anime?.id) {
+      return
+    }
+    if (!canRate) {
+      if (!isLoggedIn) {
+        window.location.href = '/login'
+      }
+      return
+    }
+
+    const shouldClear = !nextRating || nextRating === titleUserRating
+
+    setEpisodeRatingSaving(true)
+    setRatingNotice('')
+    try {
+      if (shouldClear) {
+        if (myReview) {
+          await deleteReview(myReview.id)
+        }
+        await reloadAnimeData()
+        setRatingNotice('Ваша оценка тайтла снята')
+      } else if (myReview) {
+        await updateReview(myReview.id, { rating: nextRating })
+        await reloadAnimeData()
+        setRatingNotice('Оценка тайтла сохранена')
+      } else {
+        await createReview({
+          animeId: anime.id,
+          rating: nextRating,
+          text: null,
+        })
+        await reloadAnimeData()
+        setRatingNotice('Оценка тайтла сохранена')
+      }
+    } catch (rateError) {
+      setRatingNotice(rateError.message || 'Не удалось сохранить оценку тайтла')
+    } finally {
+      setEpisodeRatingSaving(false)
+    }
+  }
+
+  function openReviewForm() {
+    if (!canRate && !isLoggedIn) {
+      window.location.href = '/login'
+      return
+    }
+    if (isAdminUser) {
+      return
+    }
+
+
+===== watchPanelTitle =====
+              <h2>{watchPanelTitle}</h2>
+              <div className="anime-watch-window">
+
+
+===== openReviewForm =====
+          {!isAdminUser ? (
+            <button type="button" className="anime-review-add-button" onClick={openReviewForm}>
+              {myReview ? 'Изменить отзыв' : 'Оставить отзыв'}
+            </button>
+          ) : null}
+
+
+===== formatEpisodeButtonLabel =====
+  function formatEpisodeButtonLabel(episode) {
+    return episode.title?.trim() || `Серия ${episode.number ?? episode.id}`
+  }

@@ -1,0 +1,76 @@
+.app-notifications {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1200;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+}
+
+.app-notification-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 167, 79, 0.45);
+  background: rgba(16, 17, 20, 0.96);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.app-notification-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.app-notification-message {
+  margin: 0;
+  flex: 1;
+  color: #f0e6cc;
+  line-height: 1.4;
+  font-size: 0.95rem;
+}
+
+.app-notification-close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 167, 79, 0.35);
+  background: rgba(212, 167, 79, 0.1);
+  color: #e8d4a8;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.app-notification-close:hover {
+  background: rgba(212, 167, 79, 0.22);
+}
+
+.app-notification-join {
+  margin-top: 10px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background: rgba(212, 167, 79, 0.9);
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.app-notification-dismiss {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 167, 79, 0.35);
+  color: #d4c4a0;
+  background: rgba(10, 10, 12, 0.85);
+  justify-self: end;
+}
+
+@media (max-width: 640px) {
+  .app-notifications {
+    right: 10px;
+    bottom: 10px;
+    width: calc(100vw - 20px);
+  }
+}
+
