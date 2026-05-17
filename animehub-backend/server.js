@@ -35,6 +35,7 @@ const {
   applyUploadCorsHeaders,
   normalizeOrigin,
 } = require('./utils/corsConfig')
+const { bootstrapAdminFromEnv } = require('./utils/bootstrapAdmin')
 
 const app = express()
 const httpServer = http.createServer(app)
@@ -162,6 +163,7 @@ async function startServer() {
     await sequelize.authenticate()
     await sequelize.sync({ force: false })
     await runMigrations()
+    await bootstrapAdminFromEnv()
     console.log('База данных синхронизирована')
 
     httpServer.listen(PORT, () => {
